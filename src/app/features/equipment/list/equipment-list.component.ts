@@ -34,6 +34,7 @@ import {
 import { EquipmentFormDialogComponent } from '../form-dialog/equipment-form-dialog.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
+import { EquipmentQrDialogComponent } from '../qr-dialog/equipment-qr-dialog.component';
 
 /**
  * The real backend has no flat GET /equipment list — equipment is only listable nested
@@ -196,6 +197,13 @@ export class EquipmentListComponent implements OnInit {
         this.snackBar.open('Equipamento atualizado com sucesso.', 'Fechar', { duration: 3000 });
         this.load();
       }
+    });
+  }
+
+  openQrCode(equipment: Equipment): void {
+    this.dialog.open(EquipmentQrDialogComponent, {
+      width: '380px',
+      data: { equipment },
     });
   }
 

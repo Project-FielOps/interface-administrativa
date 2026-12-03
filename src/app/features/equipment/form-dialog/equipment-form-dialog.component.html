@@ -48,9 +48,7 @@
       <mat-form-field>
         <mat-label>Código QR</mat-label>
         <input matInput formControlName="qrCode" />
-        @if (form.controls.qrCode.hasError('required') && form.controls.qrCode.touched) {
-          <mat-error>Código QR é obrigatório</mat-error>
-        }
+        <mat-hint>Deixe vazio para gerar automaticamente</mat-hint>
       </mat-form-field>
 
       <mat-form-field>

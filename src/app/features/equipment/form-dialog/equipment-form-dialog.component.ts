@@ -52,7 +52,7 @@ export class EquipmentFormDialogComponent implements OnInit {
     manufacturer: [this.data.equipment?.manufacturer ?? ''],
     model: [this.data.equipment?.model ?? ''],
     description: [this.data.equipment?.description ?? ''],
-    qrCode: [this.data.equipment?.qrCode ?? '', [Validators.required]],
+    qrCode: [this.data.equipment?.qrCode ?? ''],
     installedAt: [
       this.data.equipment?.installedAt ? new Date(this.data.equipment.installedAt) : null,
     ],

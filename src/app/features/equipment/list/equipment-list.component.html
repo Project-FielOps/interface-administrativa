@@ -108,6 +108,9 @@
             <mat-icon>more_vert</mat-icon>
           </button>
           <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="openQrCode(e)">
+              <mat-icon>qr_code_2</mat-icon><span>Visualizar QR Code</span>
+            </button>
             <button mat-menu-item (click)="openEdit(e)">
               <mat-icon>edit</mat-icon><span>Editar</span>
             </button>
