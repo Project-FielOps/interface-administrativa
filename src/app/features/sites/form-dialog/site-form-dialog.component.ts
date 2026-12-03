@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatIconModule } from '@angular/material/icon';
 import { SitesService } from '../sites.service';
 import { ClientsService } from '../../clients/clients.service';
 import { Client, InspectionSite } from '../../../core/models/client.model';
@@ -29,8 +30,128 @@ export interface SiteFormDialogData {
     MatSelectModule,
     MatButtonModule,
     MatProgressSpinnerModule,
+    MatIconModule,
   ],
   templateUrl: './site-form-dialog.component.html',
+  styles: [
+    `
+      .fo-site-dialog__heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 24px 24px 8px;
+      }
+
+      .fo-site-dialog__heading h2 {
+        margin: 0;
+      }
+
+      .fo-site-dialog__heading p {
+        margin: 4px 0 0;
+        color: var(--fo-text-secondary);
+        font-size: 13px;
+      }
+
+      .fo-site-dialog__heading > mat-icon {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        flex: 0 0 auto;
+        border-radius: 12px;
+        color: var(--fo-primary-dark);
+        background: var(--fo-primary-soft);
+      }
+
+      mat-dialog-content {
+        max-height: min(68vh, 660px);
+        padding: 8px 24px 4px;
+      }
+
+      .fo-form-section {
+        padding: 16px 0 4px;
+      }
+
+      .fo-form-section + .fo-form-section {
+        margin-top: 8px;
+        border-top: 1px solid var(--fo-border);
+      }
+
+      .fo-form-section__heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .fo-form-section__heading mat-icon {
+        margin-top: 1px;
+        color: var(--fo-primary-dark);
+      }
+
+      .fo-form-section__heading h3 {
+        margin: 0;
+        color: var(--fo-text-primary);
+        font-size: 15px;
+        line-height: 21px;
+        font-weight: 700;
+      }
+
+      .fo-form-section__heading p {
+        margin: 2px 0 0;
+        color: var(--fo-text-secondary);
+        font-size: 12px;
+        line-height: 17px;
+      }
+
+      .fo-form-grid {
+        align-items: start;
+        gap: 4px 16px;
+      }
+
+      .fo-form-grid mat-form-field {
+        min-width: 0;
+      }
+
+      .fo-field-compact {
+        max-width: 180px;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 54px;
+      }
+
+      mat-dialog-actions {
+        min-height: 68px;
+        padding: 12px 24px 20px;
+        border-top: 1px solid var(--fo-border);
+      }
+
+      mat-dialog-actions mat-spinner {
+        display: inline-block;
+        margin: 0 38px 0 4px;
+      }
+
+      @media (max-width: 600px) {
+        .fo-site-dialog__heading,
+        mat-dialog-content,
+        mat-dialog-actions {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+
+        .fo-form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .fo-field-compact {
+          max-width: none;
+        }
+      }
+    `,
+  ],
 })
 export class SiteFormDialogComponent implements OnInit {
   readonly saving = signal(false);

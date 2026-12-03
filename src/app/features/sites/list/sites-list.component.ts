@@ -138,7 +138,8 @@ export class SitesListComponent implements OnInit {
   openCreate(): void {
     const targetClientId = this.clientId || this.selectedClientId();
     const ref = this.dialog.open(SiteFormDialogComponent, {
-      width: '640px',
+      width: '720px',
+      maxWidth: 'calc(100vw - 32px)',
       data: { clientId: targetClientId },
     });
     ref.afterClosed().subscribe((result) => {
@@ -151,7 +152,8 @@ export class SitesListComponent implements OnInit {
 
   openEdit(site: InspectionSite): void {
     const ref = this.dialog.open(SiteFormDialogComponent, {
-      width: '640px',
+      width: '720px',
+      maxWidth: 'calc(100vw - 32px)',
       data: { site, clientId: this.clientId || this.selectedClientId() },
     });
     ref.afterClosed().subscribe((result) => {
