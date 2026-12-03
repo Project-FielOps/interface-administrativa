@@ -71,9 +71,17 @@ export class DashboardHomeComponent implements OnInit {
     }));
   }
 
-  severityEntries(summary: DashboardSummary): { key: string; value: number }[] {
+  private readonly severityLabels: Record<string, string> = {
+    LOW: 'Baixa',
+    MEDIUM: 'Média',
+    HIGH: 'Alta',
+    CRITICAL: 'Crítica',
+  };
+
+  severityEntries(summary: DashboardSummary): { key: string; label: string; value: number }[] {
     return Object.entries(summary.nonConformitiesBySeverity || {}).map(([key, value]) => ({
       key,
+      label: this.severityLabels[key] || key,
       value,
     }));
   }

@@ -8,9 +8,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { NonConformitiesService } from '../non-conformities.service';
+import { NonConformitiesService, NonConformityStatus } from '../non-conformities.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { NonConformity } from '../../../core/models/inspection.model';
 import { StateContainerComponent } from '../../../shared/components/state-container/state-container.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
@@ -35,6 +37,7 @@ import {
     MatIconModule,
     MatButtonModule,
     MatPaginatorModule,
+    MatSnackBarModule,
     StateContainerComponent,
     PageHeaderComponent,
     StatusBadgeComponent,
@@ -47,19 +50,30 @@ export class NonConformitiesListComponent implements OnInit {
   readonly totalElements = signal(0);
   readonly pageSize = signal(10);
   readonly pageIndex = signal(0);
+  /** Só o supervisor (o da inspeção, validado pela API) muda o andamento da NC. */
+  readonly canChangeStatus = this.auth.hasRole('SUPERVISOR');
+  readonly statusOptions: { value: NonConformityStatus; label: string }[] = [
+    { value: 'OPEN', label: 'Aberta' },
+    { value: 'IN_PROGRESS', label: 'Em andamento' },
+    { value: 'RESOLVED', label: 'Resolvida' },
+    { value: 'CLOSED', label: 'Encerrada' },
+  ];
+  readonly savingId = signal<string | null>(null);
 
   clearFilters(): void {
-    this.filterForm.reset({ inspectionId: '', severity: '' }, { emitEvent: false });
+    this.filterForm.reset({ inspectionId: '', severity: '', status: '' }, { emitEvent: false });
     this.pageIndex.set(0);
     this.search();
   }
 
-  readonly filterForm = this.fb.group({ inspectionId: [''], severity: [''] });
+  readonly filterForm = this.fb.group({ inspectionId: [''], severity: [''], status: [''] });
 
   constructor(
     private readonly fb: FormBuilder,
     private readonly service: NonConformitiesService,
     private readonly router: Router,
+    private readonly auth: AuthService,
+    private readonly snackBar: MatSnackBar,
   ) {
     this.filterForm.valueChanges.pipe(debounceTime(350), distinctUntilChanged()).subscribe(() => {
       this.pageIndex.set(0);
@@ -77,13 +91,14 @@ export class NonConformitiesListComponent implements OnInit {
   }
 
   search(): void {
-    const { inspectionId, severity } = this.filterForm.getRawValue();
+    const { inspectionId, severity, status } = this.filterForm.getRawValue();
     if (!this.canSearch()) return;
     this.state.set(loadingState());
     this.service
       .listPage({
         inspectionId: inspectionId?.trim() || undefined,
         severity: severity || undefined,
+        status: status || undefined,
         page: this.pageIndex(),
         size: this.pageSize(),
         sort: 'createdAt,desc',
@@ -105,7 +120,9 @@ export class NonConformitiesListComponent implements OnInit {
 
   hasFilters(): boolean {
     return (
-      !!this.filterForm.controls.inspectionId.value || !!this.filterForm.controls.severity.value
+      !!this.filterForm.controls.inspectionId.value ||
+      !!this.filterForm.controls.severity.value ||
+      !!this.filterForm.controls.status.value
     );
   }
 
@@ -113,6 +130,26 @@ export class NonConformitiesListComponent implements OnInit {
     return this.state().phase === 'success' && this.state().data?.length === 0 && this.hasFilters()
       ? 'no-results'
       : this.state().phase;
+  }
+
+  changeStatus(nc: NonConformity, status: NonConformityStatus): void {
+    if (status === nc.status) return;
+    this.savingId.set(nc.id);
+    this.service.updateStatus(nc.inspectionId, nc.id, status).subscribe({
+      next: (updated) => {
+        this.savingId.set(null);
+        const rows = (this.state().data || []).map((row) =>
+          row.id === updated.id ? updated : row,
+        );
+        this.state.set(successState(rows, rows.length === 0, this.hasFilters()));
+        this.snackBar.open('Status da não conformidade atualizado.', 'Fechar', { duration: 3000 });
+      },
+      // A mensagem do erro já é exibida pelo interceptor; recarrega para voltar ao valor real.
+      error: () => {
+        this.savingId.set(null);
+        this.search();
+      },
+    });
   }
 
   viewInspection(nc: NonConformity): void {
