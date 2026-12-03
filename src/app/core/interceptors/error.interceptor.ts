@@ -4,6 +4,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, throwError } from 'rxjs';
 import { ApiError } from '../models/common.model';
 
+/** Regras de negócio que o usuário do painel encontra com frequência, em português. */
+const BUSINESS_MESSAGES: Record<string, string> = {
+  INSPECTION_LOCKED:
+    'Esta inspeção já foi encerrada (aprovada ou cancelada) e não aceita mais alterações.',
+  OPTIONS_REQUIRED: 'Itens de escolha única precisam de pelo menos uma opção.',
+  INVALID_OPTION: 'A opção escolhida não faz parte do item.',
+};
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const snackBar = inject(MatSnackBar);
 
@@ -41,7 +49,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         } else if (err.status === 422) {
           const body = err.error as ApiError | undefined;
           snackBar.open(
-            body?.message ?? 'Não foi possível processar os dados informados.',
+            (body?.code && BUSINESS_MESSAGES[body.code]) ??
+              body?.message ??
+              'Não foi possível processar os dados informados.',
             'Fechar',
             {
               duration: 5000,

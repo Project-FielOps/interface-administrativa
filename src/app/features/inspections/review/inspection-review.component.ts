@@ -158,7 +158,16 @@ export class InspectionReviewComponent implements OnInit {
     if (r.valueBoolean !== undefined && r.valueBoolean !== null)
       return r.valueBoolean ? 'Sim' : 'Não';
     if (r.valueDate) return r.valueDate;
-    if (r.conformity) return r.conformity;
+    if (r.conformity)
+      return (
+        (
+          {
+            CONFORMING: 'Conforme',
+            NON_CONFORMING: 'Não conforme',
+            NOT_APPLICABLE: 'Não se aplica',
+          } as Record<string, string>
+        )[r.conformity] ?? r.conformity
+      );
     return 'Sem resposta';
   }
   evidenceFor(item: InspectionItemSnapshot): Evidence[] {

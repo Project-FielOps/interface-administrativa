@@ -33,7 +33,6 @@
           >
             <div class="fo-stat-card__topline">
               <span class="fo-stat-icon"><mat-icon>assignment</mat-icon></span>
-              <span class="fo-stat-trend">{{ s.key }}</span>
             </div>
             <strong class="fo-stat-value">{{ s.value }}</strong>
             <span class="fo-stat-label">{{ s.label }}</span>
@@ -91,7 +90,7 @@
             <span class="fo-stat-value" [class]="'fo-severity-' + sv.key.toLowerCase()">{{
               sv.value
             }}</span>
-            <span class="fo-stat-label">{{ sv.key }}</span>
+            <span class="fo-stat-label">{{ sv.label }}</span>
           </mat-card>
         }
       </div>
